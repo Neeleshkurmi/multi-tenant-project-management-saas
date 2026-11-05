@@ -30,7 +30,6 @@ class TenantSelectionServiceTest {
 
         when(membershipRepository.findByUser_IdAndTenant_Id(userId, tenantId))
                 .thenReturn(Optional.empty());
-
         assertThatThrownBy(() ->
                 tenantSelectionService.validateMembership(userId, tenantId))
                 .isInstanceOf(AccessDeniedException.class)

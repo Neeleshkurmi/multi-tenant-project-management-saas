@@ -4,6 +4,7 @@ import com.example.pms.tenant.dto.InvitationResponse;
 import com.example.pms.tenant.entity.TenantRole;
 import com.example.pms.tenant.exception.InvitationExpiredException;
 import com.example.pms.tenant.services.TenantInvitationService;
+import com.example.pms.utils.TenantUtil;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -25,6 +26,7 @@ import java.util.List;
 public class TenantInvitationController {
 
     private final TenantInvitationService invitationService;
+    private final TenantUtil tenantUtil;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -37,9 +39,9 @@ public class TenantInvitationController {
         TenantInvitationService.InvitationCreatedResult result =
                 invitationService.createInvitation(
                         userId,
-                        request.tenantId(),
                         request.email(),
-                        request.role()
+                        request.role(),
+                        jwt
                 );
 
         return new CreateInvitationResponse(
@@ -54,7 +56,7 @@ public class TenantInvitationController {
     @PostMapping("/accept")
     public ResponseEntity<Void> acceptInvitation(
             @AuthenticationPrincipal Jwt jwt,
-            @RequestBody AcceptInvitationRequest request
+            @Valid @RequestBody AcceptInvitationRequest request
     ) {
         Long userId = extractUserId(jwt);
 
@@ -72,25 +74,29 @@ public class TenantInvitationController {
 
     @GetMapping
     public ResponseEntity<List<InvitationResponse>> listInvitations(
-            @RequestParam Long tenantId,
+            @RequestParam @Positive Long tenantId,
             @AuthenticationPrincipal Jwt jwt
     ) {
         Long userId = extractUserId(jwt);
 
         return ResponseEntity.ok(
-                invitationService.listInvitations(userId, tenantId)
+                invitationService.listInvitations(
+                        userId,
+                        tenantId
+                )
         );
     }
 
     @DeleteMapping("/{invitationId}")
     public ResponseEntity<Void> revokeInvitation(
             @PathVariable Long invitationId,
-            @RequestParam Long tenantId,
-            @AuthenticationPrincipal Long userId
+            @AuthenticationPrincipal Jwt jwt
     ) {
+        Long userId = extractUserId(jwt);
+
         invitationService.revokeInvitation(
                 userId,
-                tenantId,
+                tenantUtil.extractTenantId(jwt),
                 invitationId
         );
 
@@ -114,7 +120,6 @@ public class TenantInvitationController {
     }
 
     public record CreateInvitationRequest(
-            @NotNull @Positive Long tenantId,
             @NotBlank @Email String email,
             @NotNull TenantRole role
     ) {}

@@ -2,12 +2,11 @@
 package com.example.pms.tenant.integration;
 
 import com.example.pms.auth.dto.LoginRequest;
-import com.example.pms.auth.dto.LoginResponse;
+import com.example.pms.auth.dto.AuthResponse;
 import com.example.pms.auth.dto.RegisterRequest;
 import com.example.pms.auth.dto.SelectTenantRequest;
-import com.example.pms.auth.controller.TenantSelectionController.TenantSelectionResponse;
+import com.example.pms.auth.dto.TenantSelectionResponse;
 import com.example.pms.auth.service.AuthService;
-import com.example.pms.auth.service.LoginService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -36,9 +35,6 @@ class TenantSelectionIntegrationTest {
     private AuthService authService;
 
     @Autowired
-    private LoginService loginService;
-
-    @Autowired
     private ObjectMapper objectMapper;
 
     @Autowired
@@ -52,11 +48,11 @@ class TenantSelectionIntegrationTest {
         var registration = authService.register(new RegisterRequest(
                 email, password, "Tenant Selection Organization"));
 
-        LoginResponse login = loginService.login(
+        AuthResponse login = authService.login(
                 new LoginRequest(email, password));
 
         String requestBody = objectMapper.writeValueAsString(
-                new SelectTenantRequest(registration.tenantId()));
+                new SelectTenantRequest(tenantId(registration)));
 
         String responseBody = mockMvc.perform(
                         post("/api/auth/select-tenant")
@@ -85,7 +81,7 @@ class TenantSelectionIntegrationTest {
 
         assertThat(selected.accessToken()).isNotBlank();
         assertThat(selected.tokenType()).isEqualTo("Bearer");
-        assertThat(selected.tenantId()).isEqualTo(registration.tenantId());
+        assertThat(selected.tenantId()).isEqualTo(tenantId(registration));
         assertThat(selected.role()).isEqualTo("OWNER");
 
         var selectedJwt = jwtDecoder.decode(selected.accessToken());
@@ -94,7 +90,7 @@ class TenantSelectionIntegrationTest {
                 .isEqualTo(login.userId().toString());
 
         assertThat(selectedJwt.getClaimAsString("tenant_id"))
-                .isEqualTo(registration.tenantId().toString());
+                .isEqualTo(tenantId(registration).toString());
 
         assertThat(selectedJwt.getClaimAsString("role"))
                 .isEqualTo("OWNER");
@@ -113,13 +109,13 @@ class TenantSelectionIntegrationTest {
                 "StrongPassword123",
                 "Organization B"));
 
-        LoginResponse loginA = loginService.login(
+        AuthResponse loginA = authService.login(
                 new LoginRequest(
                         "tenant-a@example.com",
                         "StrongPassword123"));
 
         String requestBody = objectMapper.writeValueAsString(
-                new SelectTenantRequest(userB.tenantId()));
+                new SelectTenantRequest(tenantId(userB)));
 
         mockMvc.perform(
                         post("/api/auth/select-tenant")
@@ -149,11 +145,11 @@ class TenantSelectionIntegrationTest {
         var registration = authService.register(new RegisterRequest(
                 email, password, "Bearer Token Organization"));
 
-        LoginResponse login = loginService.login(
+        AuthResponse login = authService.login(
                 new LoginRequest(email, password));
 
         String requestBody = objectMapper.writeValueAsString(
-                new SelectTenantRequest(registration.tenantId()));
+                new SelectTenantRequest(tenantId(registration)));
 
         String responseBody = mockMvc.perform(
                         post("/api/auth/select-tenant")
@@ -171,16 +167,21 @@ class TenantSelectionIntegrationTest {
                 responseBody, TenantSelectionResponse.class);
 
         assertThat(selected.accessToken()).isNotBlank();
-        assertThat(selected.tenantId()).isEqualTo(registration.tenantId());
+        assertThat(selected.tenantId()).isEqualTo(tenantId(registration));
 
         var selectedJwt = jwtDecoder.decode(selected.accessToken());
 
         assertThat(selectedJwt.getSubject())
                 .isEqualTo(login.userId().toString());
         assertThat(selectedJwt.getClaimAsString("tenant_id"))
-                .isEqualTo(registration.tenantId().toString());
+                .isEqualTo(tenantId(registration).toString());
         assertThat(selectedJwt.getClaimAsString("role"))
                 .isEqualTo("OWNER");
+    }
+
+    private Long tenantId(AuthResponse authResponse) {
+        assertThat(authResponse.tenants()).hasSize(1);
+        return authResponse.tenants().get(0).tenantId();
     }
 
 }

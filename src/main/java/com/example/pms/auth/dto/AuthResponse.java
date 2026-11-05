@@ -2,7 +2,7 @@ package com.example.pms.auth.dto;
 
 import java.util.List;
 
-public record LoginResponse(
+public record AuthResponse(
         String accessToken,
         String tokenType,
         long expiresIn,

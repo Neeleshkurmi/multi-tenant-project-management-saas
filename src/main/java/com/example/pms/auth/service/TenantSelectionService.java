@@ -6,11 +6,11 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+
 @Service
 public class TenantSelectionService {
 
     private final TenantMembershipRepository membershipRepository;
-
     public TenantSelectionService(
             TenantMembershipRepository membershipRepository) {
         this.membershipRepository = membershipRepository;
@@ -23,8 +23,7 @@ public class TenantSelectionService {
 
         return membershipRepository
                 .findByUser_IdAndTenant_Id(userId, tenantId)
-                .orElseThrow(() ->
-                        new AccessDeniedException(
-                                "You do not have access to this organization"));
+                .orElseThrow(() -> new AccessDeniedException(
+                        "You do not have access to this organization"));
     }
 }

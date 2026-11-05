@@ -9,6 +9,7 @@ import com.example.pms.tenant.TenantFilterActivator;
 import com.example.pms.tenant.context.TenantContext;
 import com.example.pms.tenant.entity.TenantRole;
 import com.example.pms.tenant.services.TenantAuthorizationService;
+import com.example.pms.utils.TenantUtil;
 import jakarta.persistence.EntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
 import lombok.RequiredArgsConstructor;
@@ -26,10 +27,11 @@ public class ProjectService {
     private final TenantFilterActivator tenantFilterActivator;
     private final TenantAuthorizationService authorizationService;
     private final EntityManager entityManager;
+    private final TenantUtil tenantUtil;
 
     @Transactional
     public Project createProject(Long userId, String name) {
-        String tenantId = getSelectedTenantId();
+        String tenantId = tenantUtil.getSelectedTenantId();
 
         authorizationService.requireRole(
                 userId,
@@ -64,7 +66,7 @@ public class ProjectService {
     public List<Project> getProjects(Long userId) {
         authorizationService.requireMembership(
                 userId,
-                Long.valueOf(getSelectedTenantId())
+                Long.valueOf(tenantUtil.getSelectedTenantId())
         );
 
         tenantFilterActivator.activate(entityManager);
@@ -78,7 +80,7 @@ public class ProjectService {
 
         authorizationService.requireMembership(
                 userId,
-                Long.valueOf(getSelectedTenantId())
+                Long.valueOf(tenantUtil.getSelectedTenantId())
         );
 
         tenantFilterActivator.activate(entityManager);
@@ -101,7 +103,7 @@ public class ProjectService {
     ) {
         Objects.requireNonNull(projectId, "projectId must not be null");
 
-        String tenantId = getSelectedTenantId();
+        String tenantId = tenantUtil.getSelectedTenantId();
 
         authorizationService.requireRole(
                 userId,
@@ -136,7 +138,7 @@ public class ProjectService {
 
         authorizationService.requireRole(
                 userId,
-                Long.valueOf(getSelectedTenantId()),
+                Long.valueOf(tenantUtil.getSelectedTenantId()),
                 TenantRole.OWNER,
                 TenantRole.ADMIN
         );
@@ -149,9 +151,6 @@ public class ProjectService {
         project.archive();
     }
 
-    private String getSelectedTenantId() {
-        return TenantContext.getTenantId();
-    }
 
     private String validateName(String name) {
         Objects.requireNonNull(name, "Project name must not be null");

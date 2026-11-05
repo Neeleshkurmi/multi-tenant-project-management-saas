@@ -1,16 +1,14 @@
 package com.example.pms.auth.integration;
 
 import com.example.pms.auth.dto.LoginRequest;
-import com.example.pms.auth.dto.LoginResponse;
+import com.example.pms.auth.dto.AuthResponse;
 import com.example.pms.auth.service.AuthService;
-import com.example.pms.auth.service.LoginService;
 import com.example.pms.auth.dto.RegisterRequest;
 import com.example.pms.user.repository.AppUserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,9 +20,6 @@ class LoginIntegrationTest {
 
     @Autowired
     private AuthService authService;
-
-    @Autowired
-    private LoginService loginService;
 
     @Autowired
     private JwtDecoder jwtDecoder;
@@ -39,7 +34,7 @@ class LoginIntegrationTest {
                 "StrongPassword123",
                 "Login Test Organization"));
 
-        LoginResponse response = loginService.login(
+        AuthResponse response = authService.login(
                 new LoginRequest(
                         "login-test@example.com",
                         "StrongPassword123"));
@@ -65,7 +60,7 @@ class LoginIntegrationTest {
                 "StrongPassword123",
                 "Wrong Password Organization"));
 
-        assertThatThrownBy(() -> loginService.login(
+        assertThatThrownBy(() -> authService.login(
                 new LoginRequest(
                         "wrong-password@example.com",
                         "IncorrectPassword123")))
@@ -75,7 +70,7 @@ class LoginIntegrationTest {
 
     @Test
     void unknownEmailIsRejectedWithSameGenericMessage() {
-        assertThatThrownBy(() -> loginService.login(
+        assertThatThrownBy(() -> authService.login(
                 new LoginRequest(
                         "unknown-user@example.com",
                         "StrongPassword123")))
@@ -98,7 +93,7 @@ class LoginIntegrationTest {
         user.disable();
         appUserRepository.save(user);
 
-        assertThatThrownBy(() -> loginService.login(
+        assertThatThrownBy(() -> authService.login(
                 new LoginRequest(
                         "disabled-user@example.com",
                         "StrongPassword123")))

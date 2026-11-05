@@ -12,8 +12,10 @@ import com.example.pms.tenant.repository.TenantMembershipRepository;
 import com.example.pms.tenant.repository.TenantRepository;
 import com.example.pms.user.entity.AppUser;
 import com.example.pms.user.repository.AppUserRepository;
+import com.example.pms.utils.TenantUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +29,6 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
-import com.example.pms.tenant.exception.InvitationExpiredException;
 import java.time.Clock;
 
 @Service
@@ -44,15 +45,18 @@ public class TenantInvitationService {
     private final TenantInvitationExpirationService expirationService;
     private final TenantAuthorizationService authorizationService;
     private final InvitationMetricsService invitationMetricsService;
+    private final TenantUtil tenantUtil;
 
     @Transactional
     public InvitationCreatedResult createInvitation(
             Long inviterUserId,
-            Long tenantId,
             String invitedEmail,
-            TenantRole role
+            TenantRole role,
+            Jwt jwt
     ) {
         long operationStart = System.nanoTime();
+
+        Long tenantId = tenantUtil.extractTenantId(jwt);
 
         try {
                 if (inviterUserId == null || tenantId == null) {
@@ -195,6 +199,10 @@ public class TenantInvitationService {
         long operationStart = System.nanoTime();
 
         try {
+            if (userId == null) {
+                throw new IllegalArgumentException("User ID is required");
+            }
+
             AppUser user = userRepository.findById(userId)
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
@@ -216,10 +224,12 @@ public class TenantInvitationService {
             }
 
             if (invitation.getStatus() != TenantInvitationStatus.PENDING) {
+                invitationMetricsService.recordResult("accept", "not_pending");
                 throw new IllegalArgumentException("Invitation is no longer pending");
             }
 
             if (!user.getEmail().equalsIgnoreCase(invitation.getInvitedEmail())) {
+                invitationMetricsService.recordResult("accept", "email_mismatch");
                 throw new AccessDeniedException(
                         "This invitation belongs to a different email address"
                 );
@@ -267,8 +277,15 @@ public class TenantInvitationService {
     @Transactional(readOnly = true)
     public List<InvitationResponse> listInvitations(
             Long requesterUserId,
-            Long tenantId
+            Long requestedTenantId
     ) {
+        Long tenantId = selectedTenantId();
+        if (!tenantId.equals(requestedTenantId)) {
+            throw new AccessDeniedException(
+                    "Requested organization does not match the selected organization"
+            );
+        }
+
         authorizationService.requireRole(
                 requesterUserId,
                 tenantId,
@@ -285,7 +302,18 @@ public class TenantInvitationService {
 
 
     @Transactional
-    public void revokeInvitation(Long requesterUserId, Long tenantId, Long invitationId) {
+    public void revokeInvitation(
+            Long requesterUserId,
+            Long requestedTenantId,
+            Long invitationId
+    ) {
+        Long tenantId = selectedTenantId();
+        if (!tenantId.equals(requestedTenantId)) {
+            throw new AccessDeniedException(
+                    "Requested organization does not match the selected organization"
+            );
+        }
+
         authorizationService.requireRole(
                 requesterUserId,
                 tenantId,
@@ -311,6 +339,16 @@ public class TenantInvitationService {
         }
 
         invitation.revoke();
+    }
+
+    private Long selectedTenantId() {
+        try {
+            return Long.valueOf(tenantUtil.getSelectedTenantId());
+        } catch (IllegalStateException | NumberFormatException exception) {
+            throw new AccessDeniedException(
+                    "A tenant-scoped authentication token is required"
+            );
+        }
     }
 
 

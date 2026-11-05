@@ -1,28 +1,25 @@
 
 package com.example.pms.project.integration;
 
-import com.example.pms.auth.controller.TenantSelectionController.TenantSelectionResponse;
+import com.example.pms.auth.dto.TenantSelectionResponse;
 import com.example.pms.auth.dto.LoginRequest;
-import com.example.pms.auth.dto.LoginResponse;
+import com.example.pms.auth.dto.AuthResponse;
 import com.example.pms.auth.dto.RegisterRequest;
 import com.example.pms.auth.dto.SelectTenantRequest;
 import com.example.pms.auth.service.AuthService;
-import com.example.pms.auth.service.LoginService;
 import com.example.pms.project.controller.ProjectController;
+import com.example.pms.project.dto.CreateProjectRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,9 +39,6 @@ class ProjectControllerIntegrationTest {
     private AuthService authService;
 
     @Autowired
-    private LoginService loginService;
-
-    @Autowired
     private ObjectMapper objectMapper;
 
     @Autowired
@@ -56,7 +50,7 @@ class ProjectControllerIntegrationTest {
         authService.register(new RegisterRequest(
                 email, password, "Validation Test Organization"));
 
-        LoginResponse login = loginService.login(
+        AuthResponse login = authService.login(
                 new LoginRequest(email, password));
 
         Long tenantId = login.tenants().get(0).tenantId();
@@ -160,7 +154,7 @@ class ProjectControllerIntegrationTest {
         ));
 
         // Log in as Tenant A.
-        LoginResponse loginA = loginService.login(
+        AuthResponse loginA = authService.login(
                 new LoginRequest("tenant-a-projects@example.com", password)
         );
 
@@ -215,7 +209,7 @@ class ProjectControllerIntegrationTest {
         assertThat(projectName).isEqualTo("Tenant A Secret Project");
 
         // Log in as Tenant B and select Tenant B.
-        LoginResponse loginB = loginService.login(
+        AuthResponse loginB = authService.login(
                 new LoginRequest("tenant-b-projects@example.com", password)
         );
 
@@ -282,7 +276,7 @@ class ProjectControllerIntegrationTest {
         ));
 
         // Log in as the project owner.
-        LoginResponse ownerLogin = loginService.login(
+        AuthResponse ownerLogin = authService.login(
                 new LoginRequest("project-owner@example.com", password)
         );
 
@@ -337,7 +331,7 @@ class ProjectControllerIntegrationTest {
         assertThat(projectId).isPositive();
 
         // Log in as the other tenant.
-        LoginResponse otherLogin = loginService.login(
+        AuthResponse otherLogin = authService.login(
                 new LoginRequest("other-tenant@example.com", password)
         );
 
@@ -416,7 +410,7 @@ class ProjectControllerIntegrationTest {
 
         String longName = "A".repeat(151);
         String requestBody = objectMapper.writeValueAsString(
-                new ProjectController.CreateProjectRequest(longName));
+                new CreateProjectRequest(longName));
 
         mockMvc.perform(
                         post("/api/projects")

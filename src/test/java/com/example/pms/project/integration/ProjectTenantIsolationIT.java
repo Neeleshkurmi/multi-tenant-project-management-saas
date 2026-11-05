@@ -371,9 +371,11 @@ public class ProjectTenantIsolationIT {
                 )
         );
 
+
+
         return new Registration(
                 response.userId(),
-                response.tenantId()
+                response.tenants().get(0).tenantId()
         );
     }
 

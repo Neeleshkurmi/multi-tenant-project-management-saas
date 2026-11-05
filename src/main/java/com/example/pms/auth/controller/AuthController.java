@@ -1,13 +1,15 @@
 
 package com.example.pms.auth.controller;
 
+import com.example.pms.auth.dto.AuthResponse;
+import com.example.pms.auth.dto.LoginRequest;
 import com.example.pms.auth.dto.RegisterRequest;
-import com.example.pms.auth.dto.RegisterResponse;
 import com.example.pms.auth.service.AuthService;
 
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,9 +24,17 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public RegisterResponse register(
+    public AuthResponse register(
             @Valid @RequestBody RegisterRequest request) {
 
         return authService.register(request);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(
+            @Valid @RequestBody LoginRequest request) {
+
+        AuthResponse response = authService.login(request);
+        return ResponseEntity.ok(response);
     }
 }

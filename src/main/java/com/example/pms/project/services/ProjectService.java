@@ -1,15 +1,21 @@
 package com.example.pms.project.services;
 
+import com.example.pms.activity.entity.ActivityType;
+import com.example.pms.activity.service.ActivityHistoryService;
 import com.example.pms.project.entity.Project;
 import com.example.pms.project.entity.ProjectStatus;
+import com.example.pms.project.entity.ProjectMemberRole;
+import com.example.pms.project.entity.ProjectMembership;
 import com.example.pms.project.exception.ProjectAlreadyExistsException;
 import com.example.pms.project.exception.ProjectNotFoundException;
 import com.example.pms.project.repository.ProjectRepository;
+import com.example.pms.project.repository.ProjectMembershipRepository;
 import com.example.pms.tenant.TenantFilterActivator;
 import com.example.pms.tenant.context.TenantContext;
 import com.example.pms.tenant.entity.TenantRole;
 import com.example.pms.tenant.services.TenantAuthorizationService;
 import com.example.pms.utils.TenantUtil;
+import com.example.pms.user.repository.AppUserRepository;
 import jakarta.persistence.EntityManager;
 import org.springframework.dao.DataIntegrityViolationException;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +30,10 @@ import java.util.Objects;
 public class ProjectService {
 
     private final ProjectRepository projectRepository;
+    private final ProjectMembershipRepository projectMembershipRepository;
+    private final AppUserRepository appUserRepository;
+    private final ProjectAccessService projectAccessService;
+    private final ActivityHistoryService activityHistoryService;
     private final TenantFilterActivator tenantFilterActivator;
     private final TenantAuthorizationService authorizationService;
     private final EntityManager entityManager;
@@ -54,7 +64,13 @@ public class ProjectService {
         Project project = new Project(tenantId, normalizedName);
 
         try {
-            return projectRepository.save(project);
+            Project saved = projectRepository.save(project);
+            var creator = appUserRepository.findById(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found"));
+            projectMembershipRepository.save(new ProjectMembership(tenantId, saved, creator, ProjectMemberRole.ADMIN));
+            activityHistoryService.record(tenantId, saved.getId(), null, userId,
+                    ActivityType.PROJECT_CREATED, "Created project " + saved.getName());
+            return saved;
         } catch (DataIntegrityViolationException exception) {
             // The pre-check gives a friendly fast path; the database constraint
             // remains authoritative when two creates race past that check.
@@ -64,35 +80,23 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public List<Project> getProjects(Long userId) {
-        authorizationService.requireMembership(
-                userId,
-                Long.valueOf(tenantUtil.getSelectedTenantId())
-        );
-
+        String tenantId = tenantUtil.getSelectedTenantId();
+        var tenantMembership = authorizationService.requireMembership(userId, Long.valueOf(tenantId));
         tenantFilterActivator.activate(entityManager);
-
-        return projectRepository.findAllByStatus(ProjectStatus.ACTIVE);
+        if (tenantMembership.getRole() == TenantRole.OWNER || tenantMembership.getRole() == TenantRole.ADMIN) {
+            return projectRepository.findAllByStatus(ProjectStatus.ACTIVE);
+        }
+        return projectMembershipRepository.findAllByTenantIdAndUser_IdAndProject_Status(
+                        tenantId, userId, ProjectStatus.ACTIVE)
+                .stream().map(ProjectMembership::getProject).toList();
     }
 
     @Transactional(readOnly = true)
     public Project getProject(Long userId, Long projectId) {
         Objects.requireNonNull(projectId, "projectId must not be null");
 
-        authorizationService.requireMembership(
-                userId,
-                Long.valueOf(tenantUtil.getSelectedTenantId())
-        );
-
-        tenantFilterActivator.activate(entityManager);
-
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ProjectNotFoundException(projectId));
-
-        if (project.getStatus() == ProjectStatus.ARCHIVED) {
-            throw new ProjectNotFoundException(projectId);
-        }
-
-        return project;
+        return projectAccessService.requireActiveProject(userId, tenantUtil.getSelectedTenantId(), projectId,
+                ProjectMemberRole.ADMIN, ProjectMemberRole.MEMBER, ProjectMemberRole.VIEWER);
     }
 
     @Transactional
@@ -105,17 +109,7 @@ public class ProjectService {
 
         String tenantId = tenantUtil.getSelectedTenantId();
 
-        authorizationService.requireRole(
-                userId,
-                Long.valueOf(tenantId),
-                TenantRole.OWNER,
-                TenantRole.ADMIN
-        );
-
-        tenantFilterActivator.activate(entityManager);
-
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ProjectNotFoundException(projectId));
+        Project project = projectAccessService.requireActiveProject(userId, tenantId, projectId, ProjectMemberRole.ADMIN);
 
         String normalizedName = validateName(name);
 
@@ -127,7 +121,12 @@ public class ProjectService {
             throw new ProjectAlreadyExistsException();
         }
 
+        String previousName = project.getName();
         project.rename(normalizedName);
+        if (!previousName.equals(project.getName())) {
+            activityHistoryService.record(tenantId, projectId, null, userId,
+                    ActivityType.PROJECT_UPDATED, "Renamed project from " + previousName + " to " + project.getName());
+        }
 
         return project;
     }
@@ -136,19 +135,12 @@ public class ProjectService {
     public void archiveProject(Long userId, Long projectId) {
         Objects.requireNonNull(projectId, "projectId must not be null");
 
-        authorizationService.requireRole(
-                userId,
-                Long.valueOf(tenantUtil.getSelectedTenantId()),
-                TenantRole.OWNER,
-                TenantRole.ADMIN
-        );
-
-        tenantFilterActivator.activate(entityManager);
-
-        Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ProjectNotFoundException(projectId));
+        Project project = projectAccessService.requireActiveProject(userId, tenantUtil.getSelectedTenantId(), projectId,
+                ProjectMemberRole.ADMIN);
 
         project.archive();
+        activityHistoryService.record(tenantUtil.getSelectedTenantId(), projectId, null, userId,
+                ActivityType.PROJECT_ARCHIVED, "Archived project " + project.getName());
     }
 
 

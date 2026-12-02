@@ -1,0 +1,155 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+time="2026-12-02T12:46:32+05:30" level=warning msg="\"cli\" level configuration overrode scenarios configuration entirely"
+
+     execution: local
+        script: monitoring\k6\task-api-fixed-dataset.js
+        output: json (monitoring\k6\api-fixed-raw.json)
+
+     scenarios: (100.00%) 1 scenario, 5 max VUs, 1m0s max duration (incl. graceful stop):
+              * default: 5 looping VUs for 30s (gracefulStop: 30s)
+
+
+running (0m01.0s), 5/5 VUs, 55 complete and 0 interrupted iterations
+default   [   2% ] 5 VUs  00.7s/30s
+
+running (0m02.0s), 5/5 VUs, 140 complete and 0 interrupted iterations
+default   [   6% ] 5 VUs  01.7s/30s
+
+running (0m03.0s), 5/5 VUs, 229 complete and 0 interrupted iterations
+default   [   9% ] 5 VUs  02.7s/30s
+
+running (0m04.0s), 5/5 VUs, 319 complete and 0 interrupted iterations
+default   [  12% ] 5 VUs  03.7s/30s
+
+running (0m05.0s), 5/5 VUs, 396 complete and 0 interrupted iterations
+default   [  16% ] 5 VUs  04.7s/30s
+
+running (0m06.0s), 5/5 VUs, 458 complete and 0 interrupted iterations
+default   [  19% ] 5 VUs  05.7s/30s
+
+running (0m07.0s), 5/5 VUs, 539 complete and 0 interrupted iterations
+default   [  22% ] 5 VUs  06.7s/30s
+
+running (0m08.0s), 5/5 VUs, 633 complete and 0 interrupted iterations
+default   [  26% ] 5 VUs  07.7s/30s
+
+running (0m09.0s), 5/5 VUs, 722 complete and 0 interrupted iterations
+default   [  29% ] 5 VUs  08.7s/30s
+
+running (0m10.0s), 5/5 VUs, 802 complete and 0 interrupted iterations
+default   [  32% ] 5 VUs  09.7s/30s
+
+running (0m11.0s), 5/5 VUs, 843 complete and 0 interrupted iterations
+default   [  36% ] 5 VUs  10.7s/30s
+
+running (0m12.0s), 5/5 VUs, 923 complete and 0 interrupted iterations
+default   [  39% ] 5 VUs  11.7s/30s
+
+running (0m13.0s), 5/5 VUs, 999 complete and 0 interrupted iterations
+default   [  42% ] 5 VUs  12.7s/30s
+
+running (0m14.0s), 5/5 VUs, 1088 complete and 0 interrupted iterations
+default   [  46% ] 5 VUs  13.7s/30s
+
+running (0m15.0s), 5/5 VUs, 1180 complete and 0 interrupted iterations
+default   [  49% ] 5 VUs  14.7s/30s
+
+running (0m16.0s), 5/5 VUs, 1270 complete and 0 interrupted iterations
+default   [  52% ] 5 VUs  15.7s/30s
+
+running (0m17.0s), 5/5 VUs, 1359 complete and 0 interrupted iterations
+default   [  56% ] 5 VUs  16.7s/30s
+
+running (0m18.0s), 5/5 VUs, 1436 complete and 0 interrupted iterations
+default   [  59% ] 5 VUs  17.7s/30s
+
+running (0m19.0s), 5/5 VUs, 1521 complete and 0 interrupted iterations
+default   [  62% ] 5 VUs  18.7s/30s
+
+running (0m20.0s), 5/5 VUs, 1609 complete and 0 interrupted iterations
+default   [  66% ] 5 VUs  19.7s/30s
+
+running (0m21.0s), 5/5 VUs, 1706 complete and 0 interrupted iterations
+default   [  69% ] 5 VUs  20.7s/30s
+
+running (0m22.0s), 5/5 VUs, 1807 complete and 0 interrupted iterations
+default   [  72% ] 5 VUs  21.7s/30s
+
+running (0m23.0s), 5/5 VUs, 1905 complete and 0 interrupted iterations
+default   [  76% ] 5 VUs  22.7s/30s
+
+running (0m24.0s), 5/5 VUs, 2003 complete and 0 interrupted iterations
+default   [  79% ] 5 VUs  23.7s/30s
+
+running (0m25.0s), 5/5 VUs, 2101 complete and 0 interrupted iterations
+default   [  82% ] 5 VUs  24.7s/30s
+
+running (0m26.0s), 5/5 VUs, 2200 complete and 0 interrupted iterations
+default   [  86% ] 5 VUs  25.7s/30s
+
+running (0m27.0s), 5/5 VUs, 2295 complete and 0 interrupted iterations
+default   [  89% ] 5 VUs  26.7s/30s
+
+running (0m28.0s), 5/5 VUs, 2391 complete and 0 interrupted iterations
+default   [  92% ] 5 VUs  27.7s/30s
+
+running (0m29.0s), 5/5 VUs, 2485 complete and 0 interrupted iterations
+default   [  96% ] 5 VUs  28.7s/30s
+
+running (0m30.0s), 5/5 VUs, 2575 complete and 0 interrupted iterations
+default   [  99% ] 5 VUs  29.7s/30s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    server_5xx
+    ✓ 'count==0' count=0
+
+    unexpected_status
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 7788    257.057069/s
+    checks_succeeded...: 100.00% 7788 out of 7788
+    checks_failed......: 0.00%   0 out of 7788
+
+    ✓ task_create expected HTTP status
+    ✓ task_update expected HTTP status
+    ✓ task_transition expected HTTP status
+
+    CUSTOM
+    server_5xx.....................: 0      0/s
+    unexpected_status..............: 0      0/s
+
+    HTTP
+    http_req_duration..............: avg=19.08ms min=8.22ms  med=17.9ms  max=319.84ms p(90)=21.53ms p(95)=24.27ms
+      { expected_response:true }...: avg=19.08ms min=8.22ms  med=17.9ms  max=319.84ms p(90)=21.53ms p(95)=24.27ms
+    http_req_failed................: 0.00%  0 out of 7791
+    http_reqs......................: 7791   257.156089/s
+
+    EXECUTION
+    iteration_duration.............: avg=57.82ms min=41.63ms med=54.46ms max=469.74ms p(90)=66.25ms p(95)=77.37ms
+    iterations.....................: 2596   85.68569/s
+    vus............................: 5      min=5         max=5
+    vus_max........................: 5      min=5         max=5
+
+    NETWORK
+    data_received..................: 3.1 MB 103 kB/s
+    data_sent......................: 3.5 MB 115 kB/s
+
+
+
+
+running (0m30.3s), 0/5 VUs, 2596 complete and 0 interrupted iterations
+default ✓ [ 100% ] 5 VUs  30s

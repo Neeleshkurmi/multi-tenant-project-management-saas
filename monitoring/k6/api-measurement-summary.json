@@ -1,0 +1,176 @@
+{
+    "root_group": {
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "POST /api/auth/register status": {
+                    "name": "POST /api/auth/register status",
+                    "path": "::POST /api/auth/register status",
+                    "id": "8a1876bedc10b95a582a442410680d06",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "POST /api/auth/login status": {
+                    "name": "POST /api/auth/login status",
+                    "path": "::POST /api/auth/login status",
+                    "id": "f99b0968f9e01a754b547888b5b8048e",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "POST /api/auth/select-tenant status": {
+                    "id": "51227b5fc75c9996ffd1c703c09e6270",
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "POST /api/auth/select-tenant status",
+                    "path": "::POST /api/auth/select-tenant status"
+                },
+                "POST /api/projects status": {
+                    "name": "POST /api/projects status",
+                    "path": "::POST /api/projects status",
+                    "id": "2e977d304f2b8d8f1a77e21cf11ffa31",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "GET /api/projects status": {
+                    "path": "::GET /api/projects status",
+                    "id": "65a91c7c50f810caa2a6ecb1db8eeca6",
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "GET /api/projects status"
+                },
+                "GET /api/projects/{projectId} status": {
+                    "name": "GET /api/projects/{projectId} status",
+                    "path": "::GET /api/projects/{projectId} status",
+                    "id": "ef3e70a4a6c6dfb21d76e52d2761841a",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "PUT /api/projects/{projectId} status": {
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "PUT /api/projects/{projectId} status",
+                    "path": "::PUT /api/projects/{projectId} status",
+                    "id": "75ca16631b1e604f6518076e412d0d13"
+                },
+                "DELETE /api/projects/{projectId} status": {
+                    "name": "DELETE /api/projects/{projectId} status",
+                    "path": "::DELETE /api/projects/{projectId} status",
+                    "id": "8b0b6f724e77b3ae4a5ad9743e73a42f",
+                    "passes": 20,
+                    "fails": 0
+                }
+            },
+        "name": "",
+        "path": ""
+    },
+    "metrics": {
+        "http_reqs": {
+            "count": 160,
+            "rate": 55.41326468183971
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "vus_max": {
+            "min": 5,
+            "max": 5,
+            "value": 5
+        },
+        "http_req_blocked": {
+            "p(90)": 0,
+            "p(95)": 0.5238649999999977,
+            "avg": 0.9543849999999999,
+            "min": 0,
+            "med": 0,
+            "max": 30.0272
+        },
+        "data_received": {
+            "count": 72840,
+            "rate": 25226.88874640753
+        },
+        "http_req_receiving": {
+            "med": 0.5445500000000001,
+            "max": 2.1558,
+            "p(90)": 1.0075699999999999,
+            "p(95)": 1.5602,
+            "avg": 0.5314318749999998,
+            "min": 0
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 160,
+            "value": 1
+        },
+        "http_req_waiting": {
+            "p(90)": 285.44392999999997,
+            "p(95)": 307.23711499999996,
+            "avg": 87.89344499999996,
+            "min": 10.8705,
+            "med": 28.2943,
+            "max": 349.3699
+        },
+        "http_req_connecting": {
+            "avg": 0.045115625,
+            "min": 0,
+            "med": 0,
+            "max": 1.4437,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 160,
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(90)": 286.08051,
+            "p(95)": 309.18391499999996,
+            "avg": 88.53665000000002,
+            "min": 11.8026,
+            "med": 28.6822,
+            "max": 349.3699
+        },
+        "data_sent": {
+            "rate": 20385.154744831787,
+            "count": 58860
+        },
+        "iteration_duration": {
+            "p(95)": 805.7493250000001,
+            "avg": 718.04957,
+            "min": 621.0262,
+            "med": 726.74365,
+            "max": 817.7445,
+            "p(90)": 778.7894000000001
+        },
+        "vus": {
+            "value": 5,
+            "min": 5,
+            "max": 5
+        },
+        "http_req_duration": {
+            "avg": 88.53665000000002,
+            "min": 11.8026,
+            "med": 28.6822,
+            "max": 349.3699,
+            "p(90)": 286.08051,
+            "p(95)": 309.18391499999996
+        },
+        "http_req_sending": {
+            "max": 1.1993,
+            "p(90)": 0.5605699999999999,
+            "p(95)": 0.6962499999999998,
+            "avg": 0.11177312499999999,
+            "min": 0,
+            "med": 0
+        },
+        "iterations": {
+            "rate": 6.926658085229964,
+            "count": 20
+        }
+    }
+}

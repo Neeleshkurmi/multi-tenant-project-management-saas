@@ -1,0 +1,60 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+time="2026-12-02T12:14:25+05:30" level=warning msg="\"cli\" level configuration overrode scenarios configuration entirely"
+
+     execution: local
+        script: monitoring\k6\auth-project-concurrency.js
+        output: json (monitoring\k6\api-measurement-raw.json)
+
+     scenarios: (100.00%) 1 scenario, 5 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 20 iterations shared among 5 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m01.0s), 5/5 VUs, 5 complete and 0 interrupted iterations
+default   [  25% ] 5 VUs  00m01.0s/10m0s  05/20 shared iters
+
+running (00m02.0s), 5/5 VUs, 10 complete and 0 interrupted iterations
+default   [  50% ] 5 VUs  00m02.0s/10m0s  10/20 shared iters
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 160     55.413265/s
+    checks_succeeded...: 100.00% 160 out of 160
+    checks_failed......: 0.00%   0 out of 160
+
+    ✓ POST /api/auth/register status
+    ✓ POST /api/auth/login status
+    ✓ POST /api/auth/select-tenant status
+    ✓ POST /api/projects status
+    ✓ GET /api/projects status
+    ✓ GET /api/projects/{projectId} status
+    ✓ PUT /api/projects/{projectId} status
+    ✓ DELETE /api/projects/{projectId} status
+
+    HTTP
+    http_req_duration..............: avg=88.53ms  min=11.8ms   med=28.68ms  max=349.36ms p(90)=286.08ms p(95)=309.18ms
+      { expected_response:true }...: avg=88.53ms  min=11.8ms   med=28.68ms  max=349.36ms p(90)=286.08ms p(95)=309.18ms
+    http_req_failed................: 0.00% 0 out of 160
+    http_reqs......................: 160   55.413265/s
+
+    EXECUTION
+    iteration_duration.............: avg=718.04ms min=621.02ms med=726.74ms max=817.74ms p(90)=778.78ms p(95)=805.74ms
+    iterations.....................: 20    6.926658/s
+    vus............................: 5     min=5        max=5
+    vus_max........................: 5     min=5        max=5
+
+    NETWORK
+    data_received..................: 73 kB 25 kB/s
+    data_sent......................: 59 kB 20 kB/s
+
+
+
+
+running (00m02.9s), 0/5 VUs, 20 complete and 0 interrupted iterations
+default ✓ [ 100% ] 5 VUs  00m02.9s/10m0s  20/20 shared iters
